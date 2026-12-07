@@ -1,0 +1,19 @@
+gitleaks git --no-banner --redact --config .gitleaks.toml .
+make: gitleaks: No such file or directory
+make: [audit] Error 1 (ignored)
+.venv/bin/python -m pip_audit --no-deps --disable-pip -r infra/requirements-router.lock
+WARNING:pip_audit._cli:--no-deps is supported, but users are encouraged to fully hash their pinned dependencies
+WARNING:pip_audit._cli:Consider using a tool like `pip-compile`: https://pip-tools.readthedocs.io/en/latest/#using-hashes
+No known vulnerabilities found
+.venv/bin/python -m pip_audit --no-deps --disable-pip -r infra/requirements-mlops.lock
+WARNING:pip_audit._cli:--no-deps is supported, but users are encouraged to fully hash their pinned dependencies
+WARNING:pip_audit._cli:Consider using a tool like `pip-compile`: https://pip-tools.readthedocs.io/en/latest/#using-hashes
+No known vulnerabilities found
+.venv/bin/python -m pip_audit --no-deps --disable-pip -r requirements-dev.txt
+WARNING:pip_audit._cli:--no-deps is supported, but users are encouraged to fully hash their pinned dependencies
+WARNING:pip_audit._cli:Consider using a tool like `pip-compile`: https://pip-tools.readthedocs.io/en/latest/#using-hashes
+No known vulnerabilities found
+.venv/bin/python -m pip_audit --no-deps --disable-pip -r exp2_policy_serving/requirements-serving.lock --ignore-vuln PYSEC-2026-161 --ignore-vuln PYSEC-2026-248 --ignore-vuln PYSEC-2026-249 --ignore-vuln PYSEC-2026-1941 --ignore-vuln PYSEC-2026-1942 --ignore-vuln PYSEC-2026-2280 --ignore-vuln PYSEC-2026-2281
+WARNING:pip_audit._cli:--no-deps is supported, but users are encouraged to fully hash their pinned dependencies
+WARNING:pip_audit._cli:Consider using a tool like `pip-compile`: https://pip-tools.readthedocs.io/en/latest/#using-hashes
+No known vulnerabilities found, 14 ignored

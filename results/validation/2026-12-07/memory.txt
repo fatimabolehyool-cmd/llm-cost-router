@@ -1,0 +1,13 @@
+NAME          ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL               
+gemma3:12b    b92b218582c5    7.2 GB    100% GPU     4096       llamacpp    29 minutes from now    
+phi4:14b      ac896e5b8b34    9.3 GB    100% GPU     4096       llamacpp    29 minutes from now    
+
+CONTAINER ID   NAME                                 CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O         PIDS
+bffc8d89fc8d   router-experiments-airflow-1         3.41%     1.247GiB / 3GiB     41.55%    30.8MB / 41.9MB   205MB / 47.2MB    59
+32b2d6c9ca57   router-experiments-mlflow-1          0.76%     1.899GiB / 3GiB     63.29%    619kB / 688kB     12.7MB / 45.1kB   280
+b345dc67b80d   router-experiments-router-1          0.14%     44.54MiB / 512MiB   8.70%     4.67MB / 9.22MB   0B / 0B           3
+e47076d94527   router-experiments-postgres-1        1.22%     97.22MiB / 1GiB     9.49%     43.6MB / 31.8MB   158MB / 45.1MB    25
+d6618dbe8bd8   router-experiments-policy-server-1   0.17%     171.5MiB / 512MiB   33.50%    635kB / 1.83MB    16MB / 0B         59
+2abf79d9ddf3   router-experiments-mock-models-1     0.13%     42.4MiB / 256MiB    16.56%    609kB / 644kB     7.05MB / 307kB    1
+4c0481b0169d   router-experiments-grafana-1         0.18%     105.8MiB / 512MiB   20.66%    93.1kB / 21.5kB   364MB / 2.26MB    22
+e28633425974   router-experiments-prometheus-1      0.17%     48.9MiB / 512MiB    9.55%     7.11MB / 331kB    114MB / 2.55MB    21

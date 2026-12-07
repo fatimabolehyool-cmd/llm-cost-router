@@ -1,0 +1,79 @@
+.venv/bin/python smoke/lifecycle_demo.py v2
+[INFO] 1 before: serving run-e1d8cf42; router container started 2026-12-07T06:08:37.376728095Z
+[PASS] 1 before: request answered (policy_accepted, $0.0000); decided by run-e1d8cf42
+$ --profile orchestration up -d --wait airflow
+ Container router-experiments-postgres-1 Running 
+ Container router-experiments-mlflow-1 Running 
+ Container router-experiments-postgres-1 Waiting 
+ Container router-experiments-postgres-1 Healthy 
+ Container router-experiments-mlflow-1 Waiting 
+ Container router-experiments-mlflow-1 Healthy 
+ Container router-experiments-airflow-1 Waiting 
+ Container router-experiments-postgres-1 Waiting 
+ Container router-experiments-mlflow-1 Waiting 
+ Container router-experiments-postgres-1 Healthy 
+ Container router-experiments-mlflow-1 Healthy 
+ Container router-experiments-airflow-1 Healthy
+$ airflow /opt/pipelines-venv/bin/python -m pipelines.registry show --json
+      "model_version": "run-a3cd61a3",
+      "feature_version": "policy-features-v2",
+      "gate_passed": true
+    },
+    {
+      "version": "8",
+      "model_version": "run-81bcb9e0",
+      "feature_version": "policy-features-v2",
+      "gate_passed": true
+    }
+  ]
+}
+$ /opt/pipelines-venv/bin/python -m pipelines.registry promote --version 2
+refused: version 2 did not pass the release gate
+[PASS] 2 gate: promoting version 2 (policy-features-v1, failed the gate) was refused; still serving run-e1d8cf42
+$ dags test revalidate_policy 2026-12-07T06:09:17 -c {"features": "v2"}
+2026-12-07T06:09:24.432099Z [info     ] **Verdict: eligible for promotion.** Promotion stays a human decision (`make promote VERSION=...`). [airflow.task.hooks.airflow.providers.standard.hooks.subprocess.SubprocessHook] loc=subprocess.py:99
+2026-12-07T06:09:24.432122Z [info     ] Senior cost assumes $0.0027 per escalation (measured mean). [airflow.task.hooks.airflow.providers.standard.hooks.subprocess.SubprocessHook] loc=subprocess.py:99
+2026-12-07T06:09:24.432154Z [info     ]                                [airflow.task.hooks.airflow.providers.standard.hooks.subprocess.SubprocessHook] loc=subprocess.py:99
+2026-12-07T06:09:24.432183Z [info     ] written: /opt/project/results/shadow_2026-12-07_run-e1d8cf42_vs_run-760949d6.md (also attached to the challenger's MLflow run) [airflow.task.hooks.airflow.providers.standard.hooks.subprocess.SubprocessHook] loc=subprocess.py:99
+2026-12-07T06:09:24.562602Z [info     ] Command exited with return code 0 [airflow.task.hooks.airflow.providers.standard.hooks.subprocess.SubprocessHook] loc=subprocess.py:103
+2026-12-07T06:09:24.562804Z [info     ] ::group::Post Execute          [task] loc=task_runner.py:1580
+2026-12-07T06:09:24.562870Z [info     ] Pushing xcom                   [task] loc=task_runner.py:2280 ti=RuntimeTaskInstance(id=UUID('01a24f1e-f814-709a-a243-403fc22eb9d0'), task_id='shadow_report', dag_id='revalidate_policy', run_id='manual__2026-12-07T06:09:18.881452+00:00', try_number=1, dag_version_id=UUID('01a1d05a-9249-7cd6-bee3-84fdc5064446'), map_index=-1, hostname='bffc8d89fc8d', context_carrier=None, queue='default', task=<Task(BashOperator): shadow_report>, max_tries=1, start_date=datetime.datetime(2026, 12, 7, 6, 9, 23, 577521, tzinfo=datetime.timezone.utc), end_date=None, state=<TaskInstanceState.RUNNING: 'running'>, is_mapped=False, rendered_map_index=None, sentry_integration='')
+2026-12-07T06:09:24.571736Z [info     ] Task instance state updated    [airflow.api_fastapi.execution_api.routes.task_instances] correlation_id=01a24f1f-0c58-728b-9298-9de98f857264 loc=task_instances.py:485 new_state=success rows_affected=1 ti_id=01a24f1e-f814-709a-a243-403fc22eb9d0
+2026-12-07T06:09:24.573141Z [info     ] ::endgroup::                   [task] loc=task_runner.py:2379
+2026-12-07T06:09:24.575376Z [info     ] [DAG TEST] end task task_id=shadow_report map_index=-1 [airflow.sdk.definitions.dag] loc=dag.py:1563
+2026-12-07T06:09:24.576372Z [info     ] Marking run <DagRun revalidate_policy @ 2026-12-07 06:09:17+00:00: manual__2026-12-07T06:09:18.881452+00:00, state:running, queued_at: None. run_type: manual> successful [airflow.models.dagrun.DagRun] loc=dagrun.py:1249
+2026-12-07T06:09:24.576599Z [info     ] DagRun Finished: dag_id=revalidate_policy, logical_date=2026-12-07 06:09:17+00:00, run_id=manual__2026-12-07T06:09:18.881452+00:00, run_start_date=2026-12-07 06:09:17+00:00, run_end_date=2026-12-07 06:09:24.576406+00:00, run_duration=7.576406, state=success, run_type=manual, data_interval_start=2026-12-07 06:09:17+00:00, data_interval_end=2026-12-07 06:09:17+00:00, [airflow.models.dagrun.DagRun] loc=dagrun.py:1315
+$ airflow /opt/pipelines-venv/bin/python -m pipelines.registry show --json
+      "model_version": "run-81bcb9e0",
+      "feature_version": "policy-features-v2",
+      "gate_passed": true
+    },
+    {
+      "version": "9",
+      "model_version": "run-760949d6",
+      "feature_version": "policy-features-v2",
+      "gate_passed": true
+    }
+  ]
+}
+[PASS] 3 train: DAG run in 9 s: challenger = version 9 (run-760949d6, gate passed); shadow report: eligible for promotion
+$ /opt/pipelines-venv/bin/python -m pipelines.registry promote --version 9
+exported version 9 (run-760949d6, policy-features-v2) to policy_models/routing-policy
+serving run-760949d6 (was run-e1d8cf42), without a restart
+champion           -> 9
+challenger         -> 9
+previous_champion  -> 3
+[PASS] 4 promote: `promote --version 9` took 2.9 s; now serving run-760949d6; router restarted: no
+[PASS] 4 promote: 13 requests during the switch, 0 failed (decided by: run-e1d8cf42 x7, run-760949d6 x6)
+[PASS] 4 promote: request answered (policy_accepted, $0.0000); decided by run-760949d6
+$ /opt/project airflow /opt/pipelines-venv/bin/python -m pipelines.registry rollback
+exported version 3 (run-e1d8cf42, policy-features-v2) to policy_models/routing-policy
+serving run-e1d8cf42 (was run-760949d6), without a restart
+champion           -> 3
+challenger         -> 9
+previous_champion  -> -
+[PASS] 5 rollback: `rollback` took 2.9 s; now serving run-e1d8cf42; router restarted: no
+[PASS] 5 rollback: 13 requests during the switch, 0 failed (decided by: run-760949d6 x7, run-e1d8cf42 x6)
+[PASS] 5 rollback: request answered (policy_accepted, $0.0000); decided by run-e1d8cf42
+
+PASS: written results/lifecycle_demo_20261207-1009.md

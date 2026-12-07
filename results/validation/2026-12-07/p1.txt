@@ -1,0 +1,130 @@
+AUDIT_RATE=0 docker compose --profile mocks up -d --wait --build postgres mock-models router
+ Image llm-router:dev Building 
+ Image llm-router:dev Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.06kB done
+#1 DONE 0.0s
+
+#2 [mock-models internal] load build definition from router.Dockerfile
+#2 transferring dockerfile: 819B done
+#2 DONE 0.0s
+
+#3 [router internal] load metadata for docker.io/library/python:3.12-slim
+#3 DONE 1.4s
+
+#4 [mock-models internal] load .dockerignore
+#4 transferring context: 414B done
+#4 DONE 0.0s
+
+#5 [router 1/9] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#5 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 done
+#5 DONE 0.0s
+
+#6 [router internal] load build context
+#6 transferring context: 1.08kB done
+#6 DONE 0.0s
+
+#7 [router 7/9] COPY prompts/ prompts/
+#7 CACHED
+
+#8 [router 8/9] COPY mock_models/ mock_models/
+#8 CACHED
+
+#9 [router 6/9] COPY router/ router/
+#9 CACHED
+
+#10 [router 4/9] RUN pip install --no-cache-dir -r /tmp/requirements.lock
+#10 CACHED
+
+#11 [router 2/9] WORKDIR /app
+#11 CACHED
+
+#12 [router 5/9] COPY common/ common/
+#12 CACHED
+
+#13 [router 3/9] COPY infra/requirements-router.lock /tmp/requirements.lock
+#13 CACHED
+
+#14 [router 9/9] RUN chmod -R a+rX /app  && useradd --create-home --uid 1000 app && mkdir -p /records && chown app /records
+#14 CACHED
+
+#15 [mock-models] exporting to image
+#15 exporting layers done
+#15 exporting manifest sha256:1b2f12bbb01f6c0a5b6c712b395cc5815ef38e09eef42f6134a7edb2d7496183 done
+#15 exporting config sha256:28cc6f92148e1f4714222e38385bdeedd57682495bc1a8ea2e88353bd0dd4e99 done
+#15 exporting attestation manifest sha256:574f6587a96d06330656d3332c973ab19a0c09d09c8304b17509c3f92bc2aa4b done
+#15 exporting manifest list sha256:4b183869c35e795e4d87f0d4397954b8970f24d441063d167ede58cd51e25681 done
+#15 naming to docker.io/library/llm-router:dev done
+#15 unpacking to docker.io/library/llm-router:dev done
+#15 DONE 0.0s
+
+#16 [router] exporting to image
+#16 exporting layers done
+#16 exporting manifest sha256:541bca1e4a411757ee2b845b660cd59e3f91858a057694307a6b1020923dad6a done
+#16 exporting config sha256:5d0f7bec6e32c74a5ca423e2911ab067baed1996d5d4736e58c781314632ffd9 done
+#16 exporting attestation manifest sha256:6faabbf9d73ed756138e301e7e8ef342ee134711dc0e28b6331f4a8c34170f5c done
+#16 exporting manifest list sha256:bd366869a3f09f94642e34fedf3330c8695bb190a179729c9b4a12d329044f99 done
+#16 naming to docker.io/library/llm-router:dev done
+#16 unpacking to docker.io/library/llm-router:dev done
+#16 DONE 0.0s
+
+#17 [router] resolving provenance for metadata file
+#17 DONE 0.0s
+
+#18 [mock-models] resolving provenance for metadata file
+#18 DONE 0.0s
+ Image llm-router:dev Built 
+ Image llm-router:dev Built 
+ Container router-experiments-postgres-1 Running 
+ Container router-experiments-mock-models-1 Recreate 
+ Container router-experiments-mock-models-1 Recreated 
+ Container router-experiments-router-1 Recreate 
+ Container router-experiments-router-1 Recreated 
+ Container router-experiments-postgres-1 Waiting 
+ Container router-experiments-mock-models-1 Starting 
+ Container router-experiments-postgres-1 Healthy 
+ Container router-experiments-mock-models-1 Started 
+ Container router-experiments-mock-models-1 Waiting 
+ Container router-experiments-mock-models-1 Healthy 
+ Container router-experiments-router-1 Starting 
+ Container router-experiments-router-1 Started 
+ Container router-experiments-router-1 Waiting 
+ Container router-experiments-postgres-1 Waiting 
+ Container router-experiments-mock-models-1 Waiting 
+ Container router-experiments-postgres-1 Healthy 
+ Container router-experiments-mock-models-1 Healthy 
+ Container router-experiments-router-1 Healthy 
+.venv/bin/python smoke/p1_load.py; status=$?; docker compose --profile mocks up -d --wait router; exit $status
+agree     x1: success 100.0%, overhead p95 11 ms
+agree     x2: success 100.0%, overhead p95 13 ms
+agree     x4: success 100.0%, overhead p95 14 ms
+disagree  x4: success 100.0%, overhead p95 21 ms
+# P1 load test (20261207-0959)
+
+Mock stack (`make p1`): both mock juniors answer after 0.5 s, so overhead = router latency minus that model time. Policy: rule-v0 (the MLServer hop adds 1.9 ms p95, E2). Questions: the 20 exam questions in `router/static/demo_samples.json`, mode balanced.
+
+| Scenario | Concurrent | Requests | Success | Throughput | Client p50 / p95 | Overhead p50 / p95 / max | HTTP codes |
+|---|---|---|---|---|---|---|---|
+| agree | 1 | 100 | 100.0% | 2.0 req/s | 513 / 516 ms | 8 / 11 / 14 ms | {200: 100} |
+| agree | 2 | 100 | 100.0% | 3.9 req/s | 515 / 520 ms | 9 / 13 / 13 ms | {200: 100} |
+| agree | 4 | 200 | 100.0% | 7.7 req/s | 519 / 523 ms | 10 / 14 / 16 ms | {200: 200} |
+| disagree | 4 | 60 | 100.0% | 7.6 req/s | 526 / 529 ms | 16 / 21 / 22 ms | {200: 60} |
+
+**PASS**: NFR-1 overhead p95 <= 200 ms and NFR-5 success >= 98% in every scenario.
+
+ Container router-experiments-postgres-1 Running 
+ Container router-experiments-mock-models-1 Running 
+ Container router-experiments-router-1 Recreate 
+ Container router-experiments-router-1 Recreated 
+ Container router-experiments-mock-models-1 Waiting 
+ Container router-experiments-postgres-1 Waiting 
+ Container router-experiments-postgres-1 Healthy 
+ Container router-experiments-mock-models-1 Healthy 
+ Container router-experiments-router-1 Starting 
+ Container router-experiments-router-1 Started 
+ Container router-experiments-router-1 Waiting 
+ Container router-experiments-postgres-1 Waiting 
+ Container router-experiments-mock-models-1 Waiting 
+ Container router-experiments-mock-models-1 Healthy 
+ Container router-experiments-postgres-1 Healthy 
+ Container router-experiments-router-1 Healthy 

@@ -1,0 +1,53 @@
+sssssssssssssssssss..................................................... [ 22%]
+........................................................................ [ 45%]
+........................................................................ [ 67%]
+........................................................................ [ 90%]
+...............................                                          [100%]
+=============================== warnings summary ===============================
+../venv312/lib/python3.12/site-packages/fastapi/testclient.py:1
+  <venv>/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.12.3-final-0 ________________
+
+Name                               Stmts   Miss  Cover   Missing
+----------------------------------------------------------------
+common/metrics.py                     23      0   100%
+common/normalizer.py                  54      0   100%
+common/policy_features.py             35      0   100%
+common/release_gate.py                30      0   100%
+common/splits.py                      11      1    91%   24
+pipelines/build_replay.py            162    108    33%   78, 129-180, 187-260, 267-287, 291-316, 320
+pipelines/category_report.py          86     30    65%   40, 110-156, 160-182, 186
+pipelines/classifier_baseline.py     124     77    38%   87-96, 101-110, 115-122, 127-134, 158-205, 209-277, 281
+pipelines/evaluate.py                289      1    99%   743
+pipelines/make_demo_samples.py        25     25     0%   11-70
+pipelines/make_fixture.py             26     26     0%   10-56
+pipelines/make_injection_set.py       43      9    79%   84-91, 95
+pipelines/registry.py                107    107     0%   17-173
+pipelines/retention.py                37     27    27%   42-43, 48-62, 66-76, 80
+pipelines/revalidate.py               94     94     0%   25-253
+pipelines/serving.py                  39      0   100%
+pipelines/shadow.py                  114     47    59%   198-223, 227-261, 265
+router/adapters.py                   113     29    74%   71-77, 84-105, 140, 146-167, 259
+router/app.py                        220     39    82%   62, 114-123, 161-193
+router/audit.py                       59      4    93%   93-96
+router/config.py                      55      1    98%   17
+router/egress.py                      34      0   100%
+router/metrics.py                     77      1    99%   139
+router/orchestrator.py               123      2    98%   222, 239
+router/policy.py                      73      2    97%   137-138
+router/privacy.py                     47      0   100%
+router/prompts.py                     18      2    89%   21, 33
+router/store.py                       89     66    26%   129-146, 154-158, 163-175, 179-183, 187-191, 201-208, 212-213, 225-238, 244-247, 252, 255-276
+----------------------------------------------------------------
+TOTAL                               2207    698    68%
+
+3 empty files skipped.
+=========================== short test summary info ============================
+SKIPPED [11] tests/e2e/test_workflows.py: E2E_ROUTER_URL not set (run `make e2e`)
+SKIPPED [1] tests/integration/test_retention_pg.py: TEST_DATABASE_URL not set
+SKIPPED [7] tests/integration/test_store_pg.py: TEST_DATABASE_URL not set
+300 passed, 19 skipped, 1 warning in 13.66s

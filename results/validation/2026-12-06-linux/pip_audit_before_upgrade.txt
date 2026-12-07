@@ -1,0 +1,19 @@
+pip-audit 2.10.1, 2026-12-06T10:25:04Z, Linux. Lock files as committed in v1.1.0 (d917d83), before the mlflow upgrade.
+
+$ pip-audit --no-deps --disable-pip -r infra/requirements-router.lock
+No known vulnerabilities found
+
+$ pip-audit --no-deps --disable-pip -r requirements-dev.txt
+No known vulnerabilities found
+
+$ pip-audit --no-deps --disable-pip -r infra/requirements-mlops.lock
+Found 1 known vulnerability in 1 package
+Name   Version ID             Fix Versions
+------ ------- -------------- ------------
+mlflow 3.17.2  CVE-2026-53995 3.18.0
+
+$ pip-audit --no-deps --disable-pip -r exp2_policy_serving/requirements-serving.lock (the 7 accepted starlette advisories ignored, as in CI)
+Found 1 known vulnerability, ignored 14 in 1 package
+Name   Version ID             Fix Versions
+------ ------- -------------- ------------
+mlflow 3.17.2  CVE-2026-53995 3.18.0

@@ -1,4 +1,4 @@
-# S3 canary test (2026-11-19T18:49:18+00:00)
+# S3 canary test (2026-12-07T06:04:32+00:00)
 
 **Result: PASS** — 252 sensitive requests (7 junior behaviours x 3 senior behaviours x 3 modes x 2 task types x 2 ways of being sensitive), run time 294 s. Measured.
 

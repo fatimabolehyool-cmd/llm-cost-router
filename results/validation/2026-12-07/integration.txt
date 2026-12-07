@@ -1,0 +1,16 @@
+docker run -d --rm --name router-it-pg -e POSTGRES_PASSWORD=test -p 127.0.0.1:55432:5432 postgres:16-alpine >/dev/null
+TEST_DATABASE_URL=postgresql://postgres:test@127.0.0.1:55432/postgres .venv/bin/python -m pytest -m integration -p no:cacheprovider; \
+		status=$?; docker stop router-it-pg >/dev/null; exit $status
+============================= test session starts ==============================
+platform darwin -- Python 3.14.7, pytest-9.0.3, pluggy-1.7.0
+rootdir: /Users/fatmaalali/projects/router-experiments
+configfile: pyproject.toml
+testpaths: tests
+plugins: platformdirs-4.14.5, cov-7.1.0, anyio-4.15.1
+collected 319 items / 311 deselected / 8 selected
+
+tests/integration/test_retention_pg.py .                                 [ 12%]
+tests/integration/test_store_pg.py .......                               [100%]
+
+- generated xml file: /Users/fatmaalali/projects/router-experiments/results/validation/2026-12-07/junit_integration.xml -
+====================== 8 passed, 311 deselected in 0.55s =======================

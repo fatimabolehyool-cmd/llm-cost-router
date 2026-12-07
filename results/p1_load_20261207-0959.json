@@ -1,0 +1,66 @@
+[
+ {
+  "scenario": "agree",
+  "concurrency": 1,
+  "n": 100,
+  "success": 1.0,
+  "throughput_rps": 1.9502475009256033,
+  "client_p50_ms": 512.9821250011446,
+  "client_p95_ms": 516.274779149353,
+  "router_p95_ms": 511.0,
+  "overhead_p50_ms": 8.0,
+  "overhead_p95_ms": 11.0,
+  "overhead_max_ms": 14.0,
+  "codes": {
+   "200": 100
+  }
+ },
+ {
+  "scenario": "agree",
+  "concurrency": 2,
+  "n": 100,
+  "success": 1.0,
+  "throughput_rps": 3.884837155611281,
+  "client_p50_ms": 515.3553954987729,
+  "client_p95_ms": 519.6197937477336,
+  "router_p95_ms": 513.0,
+  "overhead_p50_ms": 9.0,
+  "overhead_p95_ms": 13.0,
+  "overhead_max_ms": 13.0,
+  "codes": {
+   "200": 100
+  }
+ },
+ {
+  "scenario": "agree",
+  "concurrency": 4,
+  "n": 200,
+  "success": 1.0,
+  "throughput_rps": 7.711054724622361,
+  "client_p50_ms": 518.6318539981585,
+  "client_p95_ms": 522.8699399012839,
+  "router_p95_ms": 514.0,
+  "overhead_p50_ms": 10.0,
+  "overhead_p95_ms": 14.0,
+  "overhead_max_ms": 16.0,
+  "codes": {
+   "200": 200
+  }
+ },
+ {
+  "scenario": "disagree",
+  "concurrency": 4,
+  "n": 60,
+  "success": 1.0,
+  "throughput_rps": 7.60461791690436,
+  "client_p50_ms": 525.9032085014042,
+  "client_p95_ms": 529.1142687518004,
+  "router_p95_ms": 521.0,
+  "overhead_p50_ms": 16.0,
+  "overhead_p95_ms": 21.0,
+  "overhead_max_ms": 22.0,
+  "codes": {
+   "200": 60
+  }
+ }
+]

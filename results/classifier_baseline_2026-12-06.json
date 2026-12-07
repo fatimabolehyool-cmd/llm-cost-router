@@ -1,0 +1,117 @@
+{
+ "generated": "2026-12-06T10:21:37+00:00",
+ "sklearn": "1.9.1",
+ "machine": "Linux x86_64, Python 3.12.3",
+ "n_test": 343,
+ "n_validation": 526,
+ "public_rows": 10003,
+ "public_removed": 1103,
+ "public_kept": 8900,
+ "classifiers": [
+  {
+   "train": "own",
+   "train_desc": "this project's training split (2068 messages)",
+   "c": 30.0,
+   "val_scores": {
+    "0.3": 0.48859315589353614,
+    "1.0": 0.7053231939163498,
+    "3.0": 0.779467680608365,
+    "10.0": 0.7908745247148289,
+    "30.0": 0.7927756653992395
+   },
+   "accuracy": 0.8163265306122449,
+   "ci": [
+    0.7719208874234829,
+    0.8537249405279508
+   ],
+   "fit_and_predict_s": 2.52,
+   "ms_per_question": 0.017415877551106344
+  },
+  {
+   "train": "public",
+   "train_desc": "public Banking77 training set (8900 messages, overlaps removed)",
+   "c": 30.0,
+   "val_scores": {
+    "0.3": 0.779467680608365,
+    "1.0": 0.8479087452471483,
+    "3.0": 0.8726235741444867,
+    "10.0": 0.8783269961977186,
+    "30.0": 0.8821292775665399
+   },
+   "accuracy": 0.9067055393586005,
+   "ci": [
+    0.8712620283818969,
+    0.9331397504128035
+   ],
+   "fit_and_predict_s": 14.96,
+   "ms_per_question": 0.017303396501507137
+  }
+ ],
+ "systems": {
+  "Router, policy v2": {
+   "accuracy": 0.8425655976676385,
+   "ci": [
+    0.8002537291292153,
+    0.8772889877767152
+   ]
+  },
+  "Router, rule-v0": {
+   "accuracy": 0.8396501457725948,
+   "ci": [
+    0.7970887975904963,
+    0.87468759832049
+   ]
+  },
+  "Opus 5.5 alone": {
+   "accuracy": 0.8892128279883382,
+   "ci": [
+    0.851589571037009,
+    0.9182142817880269
+   ]
+  },
+  "Haiku 5.5 alone": {
+   "accuracy": 0.7842565597667639,
+   "ci": [
+    0.7377037330503097,
+    0.8245125639567391
+   ]
+  },
+  "Junior 1 alone (gemma3:12b)": {
+   "accuracy": 0.7055393586005831,
+   "ci": [
+    0.6552393760500471,
+    0.7512862540935114
+   ]
+  }
+ },
+ "paired": [
+  {
+   "name": "Classifier (own) vs Router, policy v2",
+   "n": 343,
+   "a_only": 36,
+   "b_only": 45,
+   "p": 0.3741744176047079
+  },
+  {
+   "name": "Classifier (own) vs Opus 5.5 alone",
+   "n": 343,
+   "a_only": 22,
+   "b_only": 47,
+   "p": 0.0035448128470210523
+  },
+  {
+   "name": "Classifier (public) vs Router, policy v2",
+   "n": 343,
+   "a_only": 41,
+   "b_only": 19,
+   "p": 0.0062176026593266705
+  },
+  {
+   "name": "Classifier (public) vs Opus 5.5 alone",
+   "n": 343,
+   "a_only": 28,
+   "b_only": 22,
+   "p": 0.47988766169832786
+  }
+ ]
+}
