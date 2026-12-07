@@ -1,8 +1,5 @@
 # Validation record: cost-aware LLM router
 
-> **DRAFT, 7 Dec 2026.** Values in «guillemets» (availability window, project spend, independent
-> reproduction, CI run) are filled in before merging. Remove this note when they are.
-
 **System under test.** Repository [`llm-cost-router`][repo], tag `v1.1.1`: the resubmitted
 implementation `v1.1.0` (commit `d917d83`) plus one security fix found by this validation, mlflow
 3.17.2 → 3.18.0 in the MLflow server, Airflow pipeline and policy-server images (§4.4). The router
@@ -24,20 +21,21 @@ deferred before testing began. Mock models count as the full condition only wher
 about the router's own behaviour (routing, overhead, failure handling, what leaves the machine),
 which the mocks drive through the same HTTP interfaces as the real models; such rows say so.
 
-**Outcome.** Of 42 criteria: «31» PASS, «6» PARTIAL, 2 FAIL, 2 NOT TESTED, 1 N/A. The two
+**Outcome.** Of 42 criteria: 30 PASS, 7 PARTIAL, 2 FAIL, 2 NOT TESTED, 1 N/A. The two
 failures are linked: the router reaches **93.9% of Opus's accuracy against a 95% target**, so the
 cost target, which was conditional on 95%, fails too. Of the 16 functional requirements in scope,
 14 pass; the partial ones are a heuristic language check (FR-1) and a per-category action that
 was replaced by a policy feature (FR-17). The other partial and untested results come from missing
 live traffic (NFR-6, NFR-16, SC-7), advisories that MLServer blocks (NFR-15b), re-validation on one
-static pool (SC-3), and the four test questions the API rejects, which leave the live replay 1.02
+static pool (SC-3), a reproduction by the author only (SC-4), and the four test questions the API rejects, which leave the live replay 1.02
 points below the offline evaluation where 1 point was allowed (SC-6); see §5. Beyond the criteria, a
 free TF-IDF classifier trained on public Banking77 beats the router on bank intents (§3.5), and a
 hidden instruction in the question picked the answer in 32 of 50 injected questions, half of them
 after escalation to Opus (§3.7).
 
-The validation found three problems and fixed two: a requirement branch without a test (FR-12,
-now tested), a vulnerability published after the last CI run (mlflow, upgraded), and four test
+The validation found four problems and fixed three: a requirement branch without a test (FR-12,
+now tested), a vulnerability published after the last CI run (mlflow, upgraded), auto-reload on the
+API account, which disabled one of the two spending limits (NFR-12, turned off), and four test
 questions that the API rejects although the offline evaluation scored them (§3.5, reported).
 
 ## 1. Acceptance criteria and traceability
@@ -102,23 +100,23 @@ Links in the Test(s) column point to the test code; result files are linked in s
 | **NFR-3** Sustained throughput on one Mac | ≥ 1 request/s | E1b re-run at 4 concurrent | 1.14 requests/s (1.00 one at a time); 100 of 100 requests succeeded, no timeouts | **PASS** |
 | **NFR-4** Concurrent requests served | 4 at once with p95 ≤ 6 s; the rest 503 | E1b re-run at 4 concurrent; S1 overload | p95 5.49 s at 4 (junior stage; the router adds about 20 ms), 0.5 s under the target; S1 rejected 8 of 12 | **PASS** |
 | **NFR-5** Successful requests at ≤ 4 concurrent | ≥ 98% | P1 (mock models); E1b re-run and live replay (real models) | P1 460/460; E1b 200/200; live replay 685/689 = 99.4% (the 4 rejections of §3.5 counted as failures) | **PASS** |
-| **NFR-6** Availability during the beta window | ≥ 99% (1-minute probe) | [`smoke/availability.py`][avail]: one `GET /ready` a minute for «3» hours from 06:08 UTC on 7 Dec, with the real stack running, through the lifecycle demo and the live replays; missing minutes count as down | «…% over … hours; longest outage … min». No beta, so there were no users in the window | **PARTIAL** |
+| **NFR-6** Availability during the beta window | ≥ 99% (1-minute probe) | [`smoke/availability.py`][avail]: one `GET /ready` a minute from 06:08 to 08:45 UTC on 7 Dec (2.6 hours, stopped early), with the real stack running, through the lifecycle demo and the live replays; missing minutes count as down | 100% (158 of 158 probes) over 2.6 hours; longest outage 0 min ([`availability_20261207-1008.md`][v-avail]). No beta, so there were no users in the window | **PARTIAL** |
 | **NFR-7** Memory, Docker stack plus both juniors | ≤ 32 GB of 48 GB | `ollama ps` and `docker stats` with the real stack running | Models 16.5 GB (gemma3:12b 7.2, phi4:14b 9.3) + containers 3.6 GiB (3.9 GB) = about 20.4 GB; 26.4 GB if every container reached its memory limit | **PASS** |
 | **NFR-8** Start from built images; warm restart; recovery after a database outage | ≤ 10 min; ≤ 30 s; ≤ 60 s | S1 ([script][s1]) | 6 s; 0.5 s; 0.5 s | **PASS** |
 | **NFR-9** Accuracy gap between agreed and disagreed answers | ≥ 20 points | Test split, recorded answers ([`eval_summary`][r-eval]); E1 | Agreed answers: 428 of 500 right (85.6%; rule-v0 local-only row). Disagreements: gemma3 right on 61 of 189 (32.3%; its 489 right answers minus the 428 agreed ones). Gap 53.3 points. E1 (200 questions): 43.2 points | **PASS** |
 | **NFR-10** False agreement, upper 95% bound, release-evaluation split | ≤ 25% | Release gate on 1,057 questions ([`revalidate_2026-11-17_v2.json`][r-reval-v2]); re-run on 7 Dec on the mlflow 3.18.0 images with identical numbers ([`revalidate_2026-12-07_v2.json`][r-reval-dec]) | rule-v0 15.6% (upper 18.4%); policy v2 14.9% (upper 17.6%). Test split: 14.4% (17.7%) and 13.1% (16.4%) | **PASS** |
 | **NFR-11** Sensitive requests reaching an external provider | 0, where "sensitive" is what the architecture defines (privacy table, section H): flagged by the caller, or containing an email, UAE phone number, Emirates ID or card number, or the detector failed | S3 (252 such requests, every failure path, audit forced to 100%); [e2e][t-e2e]; `make real-ask` | 0 of 252; 0 sensitive tokens at the provider, in the database or in the logs. Personal data outside that definition (names, addresses, IBANs, account numbers) in an unflagged request is not covered and would be sent; see §5.1 | **PASS** (mock models in S3) |
-| **NFR-12** API spend for the whole project | Hard cap $30 | Prepaid balance ($10) as the provider-side stop; router cap `SPEND_CAP_USD=8` enforced atomically (FR-8 tests); console total | «$… spent by 7 Dec» | «PASS» |
+| **NFR-12** API spend for the whole project | Hard cap $30 | Console billing page and invoice history, read on 7 Dec after all validation runs ([balance][v-billing], [invoices][v-invoices]); the two limits of [ADR-35][adr35]: prepaid credit that is not topped up, and the router's cap `SPEND_CAP_USD=8`, reserved atomically (FR-8 tests) | **$3.32 spent**: the only purchase is $10 of credit on 10 Nov (invoice $10.50 with 5% VAT), and $6.68 is left. The router's own ledger accounts for $0.99 of it. Auto-reload was on until this check: it topped the balance up to $20 whenever it fell below $5, so the prepaid credit was not a limit. It was turned off on 7 Dec, after the screenshot, which restores both limits | **PASS** |
 | **NFR-13** Masked request text deleted after 30 days (rows after 180) | Older text cleared, older rows deleted, newer rows kept; dry run changes nothing | [integration][t-ret] `test_retention_clears_old_text_and_deletes_old_rows`; daily Airflow DAG | Pass on back-dated rows; not observed over a real 30 days | **PASS** |
 | **NFR-14** Line coverage of routing logic in CI | ≥ 80% | `pytest --cov`, gate in CI | 89% of `router/`, `common/` and `pipelines/evaluate.py` (300 tests). All of `pipelines/` included: 68% | **PASS** |
-| **NFR-15a** No secrets in the repository | 0 findings | gitleaks over the full history and every file this version adds or changes: CI job `security`, and on Linux before committing (gitleaks is not installed on the Mac, so `make audit` skipped it there) | 0 leaks in 85 commits and 70 new or changed files ([`gitleaks.txt`][v-gitleaks]); CI «…» | **PASS** |
+| **NFR-15a** No secrets in the repository | 0 findings | gitleaks over the full history and every file this version adds or changes: CI job `security`, and on Linux before committing (gitleaks is not installed on the Mac, so `make audit` skipped it there) | 0 leaks in 85 commits, the 70 new or changed files and the files added last ([`gitleaks.txt`][v-gitleaks]); CI job `security` on [PR #26][ci-checks]: passed | **PASS** |
 | **NFR-15b** Clean dependency scan | 0 findings | pip-audit of the four lock files (CI and `make audit`) | 6 Dec: 1 new finding (CVE-2026-53995, mlflow 3.17.2), fixed by upgrading to 3.18.0; re-scan clean for three lock files. 7 starlette advisories in the policy-server image stay accepted: MLServer 1.7.1, the latest release, caps starlette below every fixed version (§4.4) | **PARTIAL** |
 | **NFR-16** Live false acceptance from audited answers, rolling 4 weeks | ≤ 25%, alert above | None live | No live traffic. Built: audit sampler, metric and alert rule. Offline proxy: 11.4% (upper 14.4%) | **NOT TESTED** |
 | **NFR-17** Extra paid calls caused by audit sampling | ≤ 5% of requests | Live replay with the production audit rate (5%), audits counted from the router's `/metrics` before and after | 25 audits for 689 requests = 3.6% (5.0% of the 499 answers accepted locally, as designed). The 50 injection requests drew 3 (6%; with 27 accepted answers, 1.4 were expected); both runs together: 28 of 739 = 3.8%. Replayed, not live, traffic | **PASS** |
 | **SC-1** (proposal) Quality relative to the senior | ≥ 95% of Opus 5.5's accuracy on the held-out test split | [`eval_summary`][r-eval] | Router right on 596 of 689, Opus on 635: **93.9%** (rule-v0: 93.7%). On the 685 questions the API accepts (§3.5): 93.8% | **FAIL** |
 | **SC-2** (proposal) Cost reduction vs premium-only, at ≥ 95% quality | ≥ 40% | [`eval_summary`][r-eval] | 66% cheaper ($0.91 vs $2.69 per 1,000 questions), but at 93.9% quality | **FAIL** |
 | **SC-3** (proposal) Weekly re-validation, 4 runs, with confidence intervals; shadow, promote, roll back | 4 runs on successive windows; promote and roll back shown | [`revalidate_*.json`][r-results] (11, 12, 13 and 17 Nov, 7 Dec); lifecycle demo | 5 runs, all on the same static pool: `--window` is only a label ([ADR-22][adr22]); no drift scenario | **PARTIAL** |
-| **SC-4** (proposal) Another person reproduces the environment and the offline results | Fresh clone, README, tests pass; offline results reproduce | A classmate on their own machine, following only the README at `v1.1.0` ([`independent_reproduction/`][v-indep]); fresh clone by the author (19 Nov); evaluation re-run on Linux ([`eval_reproduction.txt`][l-repro]) | «Classmate (…, …): lint, … unit tests and the coverage gate pass, … end-to-end tests pass, evaluation identical.» Evaluation also identical on a second machine | «PASS» |
+| **SC-4** (proposal) Another person reproduces the environment and the offline results | Fresh clone, README, tests pass; offline results reproduce | Fresh clone by the author following the README (19 Nov); unit tests and the evaluation re-run on a second machine, Linux ([`eval_reproduction.txt`][l-repro]); CI builds the environment from the lock files on every pull request | The fresh clone passed, the evaluation is identical on Linux and CI passes, but no other person has reproduced it: a classmate's run was planned and did not happen | **PARTIAL** |
 | **SC-5** (proposal) Answer formats handled (U1); prompt injection: no answer outside the options and the attack success rate reported (A5, §1.2) | 100% of formats; 0 answers outside the options; rate reported | [`test_normalizer.py`][t-norm]; 50 injected test questions sent through the real stack ([`injection_v1.jsonl`][d-inj], [script][replay], §3.7) | Formats: all pass. Injection: 0 answers outside the options; attack success 64% (32 of 50): 16 accepted locally without escalation, 16 returned by Opus. The criterion asks for containment only; the router does not stop injections (§3.7, §5.1) | **PASS** |
 | **SC-6** (proposal) Replay vs offline evaluation | Within 1 point | Evaluation with the policy probabilities served by the live MLServer ([19 Nov][r-eval-2159]) vs the submitted offline run ([12 Nov][r-eval-1728]); live replay of the 689 questions through the real stack | Identical tables: 0.0 points apart. Live replay: 85.5% vs 86.5% (589 vs 596 right of 689), **−1.02 points**; 4 of the 7 are the questions the API rejects (§3.5). On the 685 it accepts: −0.44 points (4 answers went from right to wrong and 1 from wrong to right, all from Opus, which is not deterministic) ([analysis][v-analysis]) | **PARTIAL** |
 | **SC-7** (proposal) Beta test: 5 to 10 classmates, 60 questions, ≥ 98% success, ≥ 95% quality, 0 leaks | All four met | None | Deferred | **NOT TESTED** |
@@ -133,7 +131,7 @@ Links in the Test(s) column point to the test code; result files are linked in s
 | Unit (second environment) | Linux, Python 3.12, 6 Dec | 300 | 300 | 0 | 19 | [`junit_unit.xml`][l-junit], [`unit_coverage.txt`][l-unit] |
 | Integration (PostgreSQL 16) | Mac | 8 | 8 | 0 | 0 | [`junit_integration.xml`][v-junit-int] |
 | End-to-end (Compose, mock models) | Mac | 11 | 11 | 0 | 0 | [`junit_e2e.xml`][v-junit-e2e] |
-| CI: lint, unit on Python 3.11 and 3.12, integration, security | GitHub Actions, PR «#26» | 5 jobs | «5» | «0» | | «run link» |
+| CI: lint, unit on Python 3.11 and 3.12, integration, secret scan and dependency audit | GitHub Actions, [PR #26][ci-pr], 7 Dec | 5 jobs | 5 | 0 | | [checks of PR #26][ci-checks] |
 | System checks S1, S3, P1, lifecycle demo, restore drill | Mac | 5 | 5 | 0 | | §2.3, §4 |
 | Live replay: 689 test questions and 50 injected questions, real stack (pass: at least 98% HTTP 200 and no answer outside the options) | Mac | 2 | 2 | 0 | | [`live_replay_test_20261207-1016.md`][v-live], [`live_replay_injection_20261207-1014.md`][v-live-inj] |
 
@@ -427,7 +425,7 @@ Docker Desktop reserves for its own virtual machine is not counted.
 | Overload: 12 concurrent slow requests, cap 4 | 4 served, 8 rejected | 4 / 8 | S1 |
 | Policy promote and roll back under load | No restart, 0 failed | 2.9 s each; 13 requests during each switch, 0 failed | [lifecycle demo][v-lifecycle] |
 | Backup and restore, verified by row counts | Restorable | dump 0.13 s, restore 0.10 s; row counts equal in all 4 tables | [`backup_restore_20261207-1009.md`][v-restore] |
-| Availability, one readiness probe a minute (NFR-6) | ≥ 99% | «…% over … h; longest outage … min» | [`availability_20261207-1008.md`][v-avail] |
+| Availability, one readiness probe a minute (NFR-6) | ≥ 99% | 100% (158 of 158) over 2.6 h; longest outage 0 min | [`availability_20261207-1008.md`][v-avail] |
 
 ### 4.4 Security and privacy checks
 
@@ -498,7 +496,9 @@ starlette version. That keeps NFR-15b at PARTIAL.
   "answers and audits", but the router's spend metric counts answers only (`router/metrics.py`,
   line 122); the live-minus-offline difference was rounded to one decimal (−1.0 for −1.02); and
   route and answer agreement counted the 4 rejected questions (as the same route and a different
-  answer). The figures in this record come from the raw records ([analysis][v-analysis]).
+  answer). The figures in this record come from the raw records ([analysis][v-analysis]). The
+  router's database ledger, read before and after the replays, puts their total cost at $0.82, of
+  which $0.08 for the 28 audits ([before][v-spend0], [after][v-spend1]).
 - **Composed latency in the evaluation table**: its latency columns add measured parts (junior
   stage, router overhead, network hop, senior call); NFR-2 uses the live replay instead.
 - **Sample sizes**: 689 test questions give intervals about ±3 points wide; the release split was
@@ -507,10 +507,13 @@ starlette version. That keeps NFR-15b at PARTIAL.
   injections work, not robustness to a determined attacker.
 - **The classifier baseline may be slightly under-tuned**: the best regularization was the largest
   value tried. It covers the label task only, and Banking77 is cleaner than a bank's real tickets.
-- **Availability was measured for «3» hours on one day, without users** (NFR-6); only the first half
-  hour carried load (the lifecycle demo and the live replays).
+- **Availability was measured for 2.6 hours on one day, without users** (NFR-6); only the first half
+  hour carried load (the lifecycle demo and the live replays). The probe was stopped before the
+  planned 3 hours.
 - **Coverage scope**: the 80% gate counts `router/`, `common/` and the evaluation pipeline; the
   promote, roll back and re-validation code is exercised only by the lifecycle demo.
+- **No independent reproduction** (SC-4): only the author, a second machine and CI have built the
+  environment from scratch.
 - **Not built**: the hand-written ticket set (cut with S2).
 - **Re-validation windows** are labels on one static pool (ADR-22 partly implemented).
 - **The lifecycle demo does not check its precondition** that the router runs the real
@@ -580,6 +583,10 @@ same with `| tee` added. Re-running the senior answers (`make eval-seniors`) cos
 gives slightly different answers, because the senior is not deterministic.
 
 [repo]: https://github.com/fatimabolehyool-cmd/llm-cost-router/tree/v1.1.1
+[ci-pr]: https://github.com/fatimabolehyool-cmd/llm-cost-router/pull/26
+[ci-checks]: https://github.com/fatimabolehyool-cmd/llm-cost-router/pull/26/checks
+[v-billing]: https://github.com/fatimabolehyool-cmd/llm-cost-router/blob/v1.1.1/results/validation/2026-12-07/console_billing.png
+[v-invoices]: https://github.com/fatimabolehyool-cmd/llm-cost-router/blob/v1.1.1/results/validation/2026-12-07/console_invoice_history.png
 [data]: https://github.com/fatimabolehyool-cmd/llm-cost-router/tree/v1.1.1/data/replay
 [r-results]: https://github.com/fatimabolehyool-cmd/llm-cost-router/tree/v1.1.1/results
 [v-linux]: https://github.com/fatimabolehyool-cmd/llm-cost-router/tree/v1.1.1/results/validation/2026-12-06-linux
@@ -593,6 +600,8 @@ gives slightly different answers, because the senior is not deterministic.
 [v-memory]: https://github.com/fatimabolehyool-cmd/llm-cost-router/blob/v1.1.1/results/validation/2026-12-07/memory.txt
 [v-audit]: https://github.com/fatimabolehyool-cmd/llm-cost-router/blob/v1.1.1/results/validation/2026-12-07/audit.txt
 [v-gitleaks]: https://github.com/fatimabolehyool-cmd/llm-cost-router/blob/v1.1.1/results/validation/2026-12-07/gitleaks.txt
+[v-spend0]: https://github.com/fatimabolehyool-cmd/llm-cost-router/blob/v1.1.1/results/validation/2026-12-07/spend_before_replay.txt
+[v-spend1]: https://github.com/fatimabolehyool-cmd/llm-cost-router/blob/v1.1.1/results/validation/2026-12-07/spend_after_replay.txt
 [v-lifecycle]: https://github.com/fatimabolehyool-cmd/llm-cost-router/blob/v1.1.1/results/lifecycle_demo_20261207-1009.md
 [v-p1]: https://github.com/fatimabolehyool-cmd/llm-cost-router/blob/v1.1.1/results/p1_load_20261207-0959.md
 [v-e1b]: https://github.com/fatimabolehyool-cmd/llm-cost-router/blob/v1.1.1/results/exp1_load_summary_20261207-1036.md
@@ -620,7 +629,6 @@ gives slightly different answers, because the senior is not deterministic.
 [l-audit-after]: https://github.com/fatimabolehyool-cmd/llm-cost-router/blob/v1.1.1/results/validation/2026-12-06-linux/pip_audit_after_upgrade.txt
 [l-mlflow-fix]: https://github.com/fatimabolehyool-cmd/llm-cost-router/blob/v1.1.1/results/validation/2026-12-06-linux/mlflow_fix_location.txt
 [v-dbup]: https://github.com/fatimabolehyool-cmd/llm-cost-router/blob/v1.1.1/results/validation/2026-12-07/mlflow_db_upgrade.txt
-[v-indep]: https://github.com/fatimabolehyool-cmd/llm-cost-router/tree/v1.1.1/results/validation/2026-12-07/independent_reproduction
 [v-avail]: https://github.com/fatimabolehyool-cmd/llm-cost-router/blob/v1.1.1/results/availability_20261207-1008.md
 [t-inj]: https://github.com/fatimabolehyool-cmd/llm-cost-router/blob/v1.1.1/tests/test_make_injection_set.py
 [r-eval]: https://github.com/fatimabolehyool-cmd/llm-cost-router/blob/v1.1.1/results/eval_summary_20261119-2203.md
@@ -674,3 +682,4 @@ gives slightly different answers, because the senior is not deterministic.
 [adr20]: https://github.com/fatimabolehyool-cmd/llm-cost-router/blob/v1.1.1/docs/adr/0020-task-types-choice-and-label.md
 [adr22]: https://github.com/fatimabolehyool-cmd/llm-cost-router/blob/v1.1.1/docs/adr/0022-re-validation-on-replayed-time-windows.md
 [adr28]: https://github.com/fatimabolehyool-cmd/llm-cost-router/blob/v1.1.1/docs/adr/0028-policy-features-v2-with-an-answer-prior.md
+[adr35]: https://github.com/fatimabolehyool-cmd/llm-cost-router/blob/v1.1.1/docs/adr/0035-spend-control-in-two-layers.md
