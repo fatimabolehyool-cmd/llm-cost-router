@@ -52,9 +52,9 @@ Mako==1.4.3
 MarkupSafe==3.0.4
 matplotlib==3.11.2
 ml_dtypes==0.5.4
-mlflow==3.17.2
-mlflow-skinny==3.17.2
-mlflow-tracing==3.17.2
+mlflow==3.18.0
+mlflow-skinny==3.18.0
+mlflow-tracing==3.18.0
 mlserver==1.7.1
 mlserver-sklearn==1.7.1
 multidict==7.1.0

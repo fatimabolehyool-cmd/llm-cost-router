@@ -1,0 +1,68 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.14.7, pytest-9.0.3, pluggy-1.7.0
+rootdir: /Users/fatmaalali/projects/router-experiments
+configfile: pyproject.toml
+testpaths: tests
+plugins: platformdirs-4.14.5, cov-7.1.0, anyio-4.15.1
+collected 319 items
+
+tests/e2e/test_workflows.py sssssssssss                                  [  3%]
+tests/integration/test_retention_pg.py s                                 [  3%]
+tests/integration/test_store_pg.py sssssss                               [  5%]
+tests/test_admin.py ................                                     [ 10%]
+tests/test_anthropic_senior.py ......................                    [ 17%]
+tests/test_api.py .........................                              [ 25%]
+tests/test_audit.py ..........                                           [ 28%]
+tests/test_availability.py ...                                           [ 29%]
+tests/test_build_replay.py ..............                                [ 34%]
+tests/test_category_report.py ......                                     [ 36%]
+tests/test_classifier_baseline.py ....                                   [ 37%]
+tests/test_demo.py ........                                              [ 39%]
+tests/test_evaluate.py .................................                 [ 50%]
+tests/test_make_injection_set.py ..                                      [ 50%]
+tests/test_metrics.py .....                                              [ 52%]
+tests/test_monitoring.py ..........                                      [ 55%]
+tests/test_normalizer.py .................................               [ 65%]
+tests/test_p1_load.py ...                                                [ 66%]
+tests/test_policy.py ............................                        [ 75%]
+tests/test_policy_features.py ......                                     [ 77%]
+tests/test_release_gate.py ...................                           [ 83%]
+tests/test_replay_live.py .........                                      [ 86%]
+tests/test_router_rules.py ............................                  [ 94%]
+tests/test_serving.py ........                                           [ 97%]
+tests/test_shadow.py ........                                            [100%]
+
+- generated xml file: /Users/fatmaalali/projects/router-experiments/results/validation/2026-12-07/junit_unit.xml -
+================================ tests coverage ================================
+_______________ coverage: platform darwin, python 3.14.7-final-0 _______________
+
+Name                        Stmts   Miss  Cover   Missing
+---------------------------------------------------------
+common/metrics.py              23      0   100%
+common/normalizer.py           54      0   100%
+common/policy_features.py      35      0   100%
+common/release_gate.py         30      0   100%
+common/splits.py               11      1    91%   24
+pipelines/evaluate.py         289      1    99%   743
+router/adapters.py            113     29    74%   71-77, 84-105, 140, 146-167, 259
+router/app.py                 220     39    82%   62, 114-123, 161-193
+router/audit.py                59      4    93%   93-96
+router/config.py               55      1    98%   17
+router/egress.py               34      0   100%
+router/metrics.py              77      1    99%   139
+router/orchestrator.py        123      2    98%   222, 239
+router/policy.py               73      2    97%   137-138
+router/privacy.py              47      0   100%
+router/prompts.py              18      2    89%   21, 33
+router/store.py                89     66    26%   129-146, 154-158, 163-175, 179-183, 187-191, 201-208, 212-213, 225-238, 244-247, 252, 255-276
+---------------------------------------------------------
+TOTAL                        1350    148    89%
+
+2 empty files skipped.
+Coverage XML written to file results/validation/2026-12-07/coverage.xml
+Required test coverage of 80.0% reached. Total coverage: 89.04%
+=========================== short test summary info ============================
+SKIPPED [11] tests/e2e/test_workflows.py: E2E_ROUTER_URL not set (run `make e2e`)
+SKIPPED [1] tests/integration/test_retention_pg.py: TEST_DATABASE_URL not set
+SKIPPED [7] tests/integration/test_store_pg.py: TEST_DATABASE_URL not set
+======================= 300 passed, 19 skipped in 3.37s ========================

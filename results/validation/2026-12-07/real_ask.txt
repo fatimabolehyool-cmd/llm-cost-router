@@ -1,0 +1,6 @@
+.venv/bin/python smoke/ask.py
+request            status     answer                       reason                     policy             esc    cost $     ms
+easy choice        answered   B                            policy_accepted            run-e1d8cf42       no    0.00000    407
+help-desk ticket   answered   transaction_charged_twice    policy_accepted            run-e1d8cf42       no    0.00000   1753
+sensitive ticket   abstained  None                         sensitive_low_confidence   run-e1d8cf42       no    0.00000   1117
+best quality       answered   B                            best_quality_mode          not_used           yes   0.00043   1116

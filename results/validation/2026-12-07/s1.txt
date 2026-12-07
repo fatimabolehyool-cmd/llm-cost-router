@@ -1,0 +1,12 @@
+.venv/bin/python smoke/s1_compose.py
+[PASS] Clean start: build + start + healthy: 6 s
+[PASS] Router restart until ready (warm): 0.5 s
+[PASS] All modes answer (HTTP, reason): {"cheapest": [200, "juniors_agreed"], "balanced": [200, "juniors_agreed"], "best_quality": [200, "best_quality_mode"], "balanced_disagree": [200, "escalated_disagreement"]}
+[PASS] Requests written to request_log: 4
+[PASS] No API key / invalid body: 401 / 400
+[PASS] Overload: 12 concurrent slow requests, cap 4: 4 served, 8 rejected 503
+[PASS] Senior calls = served escalations only (no overload escalations): 4 vs 4
+[PASS] PostgreSQL down: /ready and /v1/answer: 503 / 503
+[PASS] Recovery after PostgreSQL restarts (no router restart): 0.5 s
+
+saved /Users/fatmaalali/projects/router-experiments/results/s1_compose_summary.md

@@ -1,0 +1,13 @@
+commit d917d83 + working tree (branch validation; see VALIDATION.md for the changes)
+Linux 6.18.44-fc-v1252 x86_64
+Python 3.12.3
+coverage==7.17.2
+fastapi==0.159.1
+httpx==0.28.1
+numpy==2.5.4
+pydantic==2.14.1
+pytest==9.0.3
+pytest-cov==7.1.0
+ruff==0.17.4
+scikit-learn==1.9.1
+scipy==1.18.1

@@ -23,6 +23,23 @@ The upgraded images must be rebuilt and re-checked (S1–S3, E2) before release.
 |---|---|---|---|---|---|
 | 12 Nov 2026 | `requirements-dev.txt` (test runner, not deployed) | pytest (PYSEC-2026-1845) | 8.4.2 | 9.0.3 | Upgraded; dev tools added to the CI audit, which previously checked only deployed lock files |
 | 13 Nov 2026 | router, pipelines and policy-server locks | opentelemetry-api (CVE-2026-126360, GHSA-mf5v-w3w3-f6cg: ReDoS in `traceparent` extraction) | 1.45.1 | 1.45.2 | Upgraded with the matching OpenTelemetry packages (1.45.2 / 0.66b2); inter-package pins checked; images rebuilt and the stack re-run |
+| 6 Dec 2026 | `infra/requirements-mlops.lock`, `exp2_policy_serving/requirements-serving.lock` | mlflow (CVE-2026-53995, GHSA-wqmh-qccw-pqwf: path traversal through crafted trace IDs in the FileStore tracking backend; the fix, trace-ID validation in `file_store.py`, first ships in 3.18.0) | 3.17.2 | 3.18.0 | Upgraded with mlflow-skinny and mlflow-tracing; `python-multipart` (new mlflow-skinny dependency) pinned in the MLOps lock; images rebuilt; the MLflow database migrated once (below); lifecycle demo and S1 re-run. Found by the validation run (`VALIDATION.md`, NFR-15b). The advisory names only FileStore (this deployment uses the PostgreSQL store), but 3.18.0 adds the same trace-ID check to the SQL store, where trace ids become part of artifact locations, so the upgrade was applied instead of relying on the advisory's scope |
+
+## Upgrading an existing MLflow database to 3.18.0
+
+mlflow 3.18.0 adds three schema migrations. A new deployment needs nothing (the server creates the
+schema), but an existing `mlflow` database must be migrated once, or the MLflow server refuses to
+start with an out-of-date schema error. Back up first:
+
+```bash
+docker compose up -d --wait postgres
+mkdir -p backups && docker compose exec -T postgres pg_dump -U postgres -Fc mlflow > backups/mlflow-before-3.18.dump
+docker compose --profile orchestration build mlflow airflow
+docker compose --profile orchestration run --rm --no-deps mlflow \
+  sh -c 'mlflow db upgrade postgresql://mlflow:${MLFLOW_DB_PASSWORD}@postgres:5432/mlflow'
+```
+
+To undo: restore the dump with `pg_restore --clean` and rebuild the images from the previous locks.
 
 ## Accepted: starlette 0.46.2 in the policy server image
 

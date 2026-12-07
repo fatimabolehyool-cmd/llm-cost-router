@@ -31,6 +31,12 @@ audit:           ## secret scan + dependency audit, as in CI (needs `brew instal
 	$(PY) -m pip_audit --no-deps --disable-pip -r infra/requirements-router.lock
 	$(PY) -m pip_audit --no-deps --disable-pip -r infra/requirements-mlops.lock
 	$(PY) -m pip_audit --no-deps --disable-pip -r requirements-dev.txt
+	$(PY) -m pip_audit --no-deps --disable-pip -r exp2_policy_serving/requirements-serving.lock $(AUDIT_IGNORE_SERVING)
+
+# Accepted advisories, the same as in CI; each is justified in docs/security/dependency-audit.md.
+AUDIT_IGNORE_SERVING = --ignore-vuln PYSEC-2026-161 --ignore-vuln PYSEC-2026-248 \
+	--ignore-vuln PYSEC-2026-249 --ignore-vuln PYSEC-2026-1941 --ignore-vuln PYSEC-2026-1942 \
+	--ignore-vuln PYSEC-2026-2280 --ignore-vuln PYSEC-2026-2281
 
 pull:            ## download the candidate junior models into Ollama
 	for m in $(MODELS); do ollama pull $$m; done

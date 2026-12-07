@@ -1,0 +1,126 @@
+AUDIT_RATE=0 BREAKER_COOLDOWN_S=0 docker compose --profile mocks up -d --wait --build postgres mock-models router
+ Image llm-router:dev Building 
+ Image llm-router:dev Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.06kB done
+#1 DONE 0.0s
+
+#2 [router internal] load build definition from router.Dockerfile
+#2 transferring dockerfile: 819B done
+#2 DONE 0.0s
+
+#3 [router internal] load metadata for docker.io/library/python:3.12-slim
+#3 DONE 0.8s
+
+#4 [mock-models internal] load .dockerignore
+#4 transferring context: 414B done
+#4 DONE 0.0s
+
+#5 [mock-models 1/9] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#5 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 done
+#5 DONE 0.0s
+
+#6 [mock-models internal] load build context
+#6 transferring context: 190.24kB done
+#6 DONE 0.0s
+
+#7 [router 5/9] COPY common/ common/
+#7 CACHED
+
+#8 [router 7/9] COPY prompts/ prompts/
+#8 CACHED
+
+#9 [router 3/9] COPY infra/requirements-router.lock /tmp/requirements.lock
+#9 CACHED
+
+#10 [router 2/9] WORKDIR /app
+#10 CACHED
+
+#11 [router 8/9] COPY mock_models/ mock_models/
+#11 CACHED
+
+#12 [router 6/9] COPY router/ router/
+#12 CACHED
+
+#13 [router 4/9] RUN pip install --no-cache-dir -r /tmp/requirements.lock
+#13 CACHED
+
+#14 [router 9/9] RUN chmod -R a+rX /app  && useradd --create-home --uid 1000 app && mkdir -p /records && chown app /records
+#14 CACHED
+
+#15 [router] exporting to image
+#15 exporting layers done
+#15 exporting manifest sha256:541bca1e4a411757ee2b845b660cd59e3f91858a057694307a6b1020923dad6a done
+#15 exporting config sha256:5d0f7bec6e32c74a5ca423e2911ab067baed1996d5d4736e58c781314632ffd9 done
+#15 exporting attestation manifest sha256:3ba282c0d3ffc5b87eeaafc4eaaee8f96b5fe9f229aa39f669833b735b6c4730 done
+#15 exporting manifest list sha256:ebdf33f15fb78f895b1a33160f5f474b55885e316ca33387dbff2f4f5ea2795f 0.0s done
+#15 naming to docker.io/library/llm-router:dev done
+#15 unpacking to docker.io/library/llm-router:dev done
+#15 DONE 0.0s
+
+#16 [mock-models] exporting to image
+#16 exporting layers done
+#16 exporting manifest sha256:1b2f12bbb01f6c0a5b6c712b395cc5815ef38e09eef42f6134a7edb2d7496183 done
+#16 exporting config sha256:28cc6f92148e1f4714222e38385bdeedd57682495bc1a8ea2e88353bd0dd4e99 done
+#16 exporting attestation manifest sha256:54502a3fa1f7ef6f08670bd57f1167972adfc7cbed2d2e781976245faeac9c4e 0.0s done
+#16 exporting manifest list sha256:97b7e721f9cc1135a573b8666512641c5a44652cab87361608e1a6f9ac07fa70 done
+#16 naming to docker.io/library/llm-router:dev done
+#16 unpacking to docker.io/library/llm-router:dev done
+#16 DONE 0.1s
+
+#17 [router] resolving provenance for metadata file
+#17 DONE 0.0s
+
+#18 [mock-models] resolving provenance for metadata file
+#18 DONE 0.0s
+ Image llm-router:dev Built 
+ Image llm-router:dev Built 
+ Container router-experiments-postgres-1 Running 
+ Container router-experiments-mock-models-1 Creating 
+ Container router-experiments-mock-models-1 Created 
+ Container router-experiments-router-1 Recreate 
+ Container router-experiments-router-1 Recreated 
+ Container router-experiments-postgres-1 Waiting 
+ Container router-experiments-mock-models-1 Starting 
+ Container router-experiments-postgres-1 Healthy 
+ Container router-experiments-mock-models-1 Started 
+ Container router-experiments-mock-models-1 Waiting 
+ Container router-experiments-mock-models-1 Healthy 
+ Container router-experiments-router-1 Starting 
+ Container router-experiments-router-1 Started 
+ Container router-experiments-router-1 Waiting 
+ Container router-experiments-postgres-1 Waiting 
+ Container router-experiments-mock-models-1 Waiting 
+ Container router-experiments-mock-models-1 Healthy 
+ Container router-experiments-postgres-1 Healthy 
+ Container router-experiments-router-1 Healthy 
+E2E_ROUTER_URL=http://localhost:8000 .venv/bin/python -m pytest -m e2e -p no:cacheprovider; status=$?; \
+		docker compose --profile mocks up -d --wait router; exit $status
+============================= test session starts ==============================
+platform darwin -- Python 3.14.7, pytest-9.0.3, pluggy-1.7.0
+rootdir: /Users/fatmaalali/projects/router-experiments
+configfile: pyproject.toml
+testpaths: tests
+plugins: platformdirs-4.14.5, cov-7.1.0, anyio-4.15.1
+collected 319 items / 308 deselected / 11 selected
+
+tests/e2e/test_workflows.py ...........                                  [100%]
+
+- generated xml file: /Users/fatmaalali/projects/router-experiments/results/validation/2026-12-07/junit_e2e.xml -
+====================== 11 passed, 308 deselected in 1.03s ======================
+ Container router-experiments-postgres-1 Running 
+ Container router-experiments-mock-models-1 Running 
+ Container router-experiments-router-1 Recreate 
+ Container router-experiments-router-1 Recreated 
+ Container router-experiments-mock-models-1 Waiting 
+ Container router-experiments-postgres-1 Waiting 
+ Container router-experiments-postgres-1 Healthy 
+ Container router-experiments-mock-models-1 Healthy 
+ Container router-experiments-router-1 Starting 
+ Container router-experiments-router-1 Started 
+ Container router-experiments-router-1 Waiting 
+ Container router-experiments-postgres-1 Waiting 
+ Container router-experiments-mock-models-1 Waiting 
+ Container router-experiments-postgres-1 Healthy 
+ Container router-experiments-mock-models-1 Healthy 
+ Container router-experiments-router-1 Healthy 

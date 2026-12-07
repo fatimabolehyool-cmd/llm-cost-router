@@ -210,6 +210,17 @@ def test_flag_always_wins():
     assert classify("nothing personal here", True) == SENSITIVE
 
 
+def test_detector_failure_counts_as_sensitive(monkeypatch):
+    """FR-12: if the PII detector itself fails, the request is treated as sensitive (fails
+    closed), so it can never reach the senior. Added by the validation (VALIDATION.md, FR-12)."""
+
+    def broken_detector(text):
+        raise RuntimeError("detector crashed")
+
+    monkeypatch.setattr("router.privacy.contains_pii", broken_detector)
+    assert classify("Which planet is largest?", False) == SENSITIVE
+
+
 def test_mask_and_hash():
     m = mask("Email sara@example.com, card 4111-1111-1111-1111, phone +971 50 123 4567")
     assert "sara" not in m and "4111" not in m and "123 4567" not in m

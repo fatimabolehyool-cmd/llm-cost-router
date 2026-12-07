@@ -1,0 +1,24 @@
+docker compose --profile orchestration up -d --wait airflow
+ Container router-experiments-postgres-1 Running 
+ Container router-experiments-mlflow-1 Creating 
+ Container router-experiments-mlflow-1 Created 
+ Container router-experiments-airflow-1 Creating 
+ Container router-experiments-airflow-1 Created 
+ Container router-experiments-postgres-1 Waiting 
+ Container router-experiments-postgres-1 Healthy 
+ Container router-experiments-mlflow-1 Starting 
+ Container router-experiments-mlflow-1 Started 
+ Container router-experiments-mlflow-1 Waiting 
+ Container router-experiments-mlflow-1 Healthy 
+ Container router-experiments-airflow-1 Starting 
+ Container router-experiments-airflow-1 Started 
+ Container router-experiments-airflow-1 Waiting 
+ Container router-experiments-postgres-1 Waiting 
+ Container router-experiments-mlflow-1 Waiting 
+ Container router-experiments-mlflow-1 Healthy 
+ Container router-experiments-postgres-1 Healthy 
+ Container router-experiments-airflow-1 Healthy 
+docker compose --profile orchestration exec -T -w /opt/project airflow /opt/pipelines-venv/bin/python -m pipelines.registry show
+champion           -> 3
+challenger         -> 8
+previous_champion  -> -

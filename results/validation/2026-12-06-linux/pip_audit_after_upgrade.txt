@@ -1,0 +1,13 @@
+pip-audit, 2026-12-06T10:25:09Z, Linux. Lock files after the mlflow 3.18.0 upgrade (branch validation).
+
+$ pip-audit --no-deps --disable-pip -r infra/requirements-router.lock
+No known vulnerabilities found
+
+$ pip-audit --no-deps --disable-pip -r infra/requirements-mlops.lock
+No known vulnerabilities found
+
+$ pip-audit --no-deps --disable-pip -r requirements-dev.txt
+No known vulnerabilities found
+
+$ pip-audit --no-deps --disable-pip -r exp2_policy_serving/requirements-serving.lock (the 7 accepted starlette advisories ignored, as in CI)
+No known vulnerabilities found, 14 ignored

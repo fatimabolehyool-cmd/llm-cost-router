@@ -1,0 +1,8 @@
+d917d832444ad5243908d475d17d2e58cd09be96
+ProductName:		macOS
+ProductVersion:		27.0.1
+BuildVersion:		26A434
+arm64
+29.9.3
+ollama version is 0.40.8
+Python 3.14.7

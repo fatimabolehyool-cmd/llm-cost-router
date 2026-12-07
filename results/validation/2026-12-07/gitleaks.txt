@@ -1,0 +1,21 @@
+gitleaks 8.30.1, run on Linux (x86-64) on 2026-12-07T08:18Z with the repository's .gitleaks.toml.
+(gitleaks is not installed on the Mac, so the gitleaks step of 'make audit' there did not run; see audit.txt.)
+
+## 1. Full git history up to v1.1.0 (HEAD d917d83; 109 commits, of which 85 are not merges; gitleaks scans those)
+$ gitleaks git --no-banner --no-color --redact --config .gitleaks.toml .
+8:18AM INF 85 commits scanned.
+8:18AM INF scanned ~13704328 bytes (13.70 MB) in 1.49s
+8:18AM INF no leaks found
+exit code: 0
+
+## 2. Every file v1.1.1 adds or changes: 70 files, including the 7 Dec results copied from the Mac (the availability probe file as of 08:18 UTC, while the probe was still running)
+$ gitleaks dir --no-banner --no-color --redact --config .gitleaks.toml <copy of those files>
+8:18AM INF scanned ~711520 bytes (711.52 KB) in 139ms
+8:18AM INF no leaks found
+exit code: 0
+
+## 3. Files added or changed after the first push: the final VALIDATION.md, the availability results and the two Console screenshots (5 files, 2026-12-07T08:48Z); everything pushed earlier is scanned by CI's security job on PR #26
+$ gitleaks dir --no-banner --no-color --redact --config .gitleaks.toml <copy of those files>
+8:48AM INF scanned ~82320 bytes (82.32 KB) in 53.1ms
+8:48AM INF no leaks found
+exit code: 0
