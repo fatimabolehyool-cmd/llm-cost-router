@@ -128,6 +128,8 @@ both switches, and checks that the router never restarted (`results/lifecycle_de
 | `make s3` | S3 canary: 252+ sensitive requests, zero leaks to the provider, database or logs, including the audit path | Docker |
 | `make restore-test` | timed backup and restore, verified by row counts | running stack |
 | `make audit` | gitleaks over the full history + pip-audit of every lock file | gitleaks |
+| `.venv/bin/python smoke/replay_live.py` | the 689 held-out questions through the real stack, one at a time: end-to-end latency, accuracy against the offline evaluation, audit share (`--set injection`: the prompt-injection set) | real stack, about $0.60 |
+| `caffeinate -i .venv/bin/python smoke/availability.py --hours 10` | NFR-6: one readiness probe a minute, availability over the window | running stack |
 
 CI (GitHub Actions) runs lint, unit tests on Python 3.11 and 3.12, the integration tests
 against a PostgreSQL service container, and the secret and dependency scans on every pull
@@ -223,6 +225,7 @@ data/          question pools with SHA-256 checksums; results/: measured outputs
 | `make promote` exits 3 "serving did NOT switch" | the stack is not running: `make real-up`, then `make reload` |
 | Grafana panels show "No data" | send a few requests (`make real-ask`), set the range to "Last 1 hour" |
 | The router uses mock models after a check | `make real-up` |
+| MLflow will not start after updating: "out-of-date database schema" | migrate the existing database once, as in `docs/security/dependency-audit.md` (mlflow 3.18.0) |
 
 ## 9. Security and data
 

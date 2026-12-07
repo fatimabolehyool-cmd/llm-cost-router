@@ -19,3 +19,6 @@ policy_models/
 
 # database dumps from `make backup` / `make restore-test` (contain request data)
 backups/
+
+# public datasets downloaded by the scripts (checksummed; see pipelines/classifier_baseline.py)
+data/raw/
